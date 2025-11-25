@@ -11,7 +11,6 @@ import chalk from 'chalk';
 import execa from 'execa';
 import fs, { existsSync } from 'fs';
 import Fsp from 'fs/promises';
-import pRetry from 'p-retry';
 import { resolve, basename, join } from 'path';
 import type { ClientOptions } from '@elastic/elasticsearch';
 import { Client, HttpConnection } from '@elastic/elasticsearch';
@@ -439,6 +438,9 @@ const RETRYABLE_DOCKER_PULL_ERROR_MESSAGES = [
 export async function maybePullDockerImage(log: ToolingLog, image: string) {
   log.info(chalk.bold(`Checking for image: ${image}`));
 
+  // Dynamic import for ESM-only p-retry package
+  const pRetry = (await import('p-retry')).default;
+
   await pRetry(
     async () => {
       await execa('docker', ['pull', image], {
@@ -454,7 +456,7 @@ ${message}`;
     },
     {
       retries: 2,
-      onFailedAttempt: (error) => {
+      onFailedAttempt: ({ error }) => {
         // Only retry if retryable error messages are found in the error message.
         for (const msg of RETRYABLE_DOCKER_PULL_ERROR_MESSAGES) {
           if (error?.message?.includes(msg)) {
