@@ -15,8 +15,8 @@ import type { RefreshInterval } from '@kbn/data-plugin/public';
 import type { FileUploadPluginStart } from '@kbn/file-upload-plugin/public';
 import { flatten } from 'lodash';
 import { isDefined } from '@kbn/ml-is-defined';
-import type { ResultLinks } from '../../../../../common/app';
-import type { LinkCardProps } from '../link_card/link_card';
+import type { ResultLinks } from '@kbn/file-upload-common';
+import type { LinkCardProps } from './link_card';
 import { useDataVisualizerKibana } from '../../../kibana_context';
 
 type LinkType = 'file' | 'index';
